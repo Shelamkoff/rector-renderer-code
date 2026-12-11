@@ -1,0 +1,38 @@
+{
+  "name": "@shelamkoff/rector-renderer-code",
+  "version": "2.0.1",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "src",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shelamkoff/rector-renderer-code.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "Rector code read-only renderer",
+  "exports": {
+    ".": {
+      "types": "./src/renderer/renderers/code/index.d.ts",
+      "import": "./src/renderer/renderers/code/index.js"
+    },
+    "./styles.css": "./src/styles/renderers/code.css"
+  },
+  "dependencies": {
+    "@shelamkoff/rector-model": "2.0.1",
+    "highlight.js": "11.11.1"
+  }
+}
