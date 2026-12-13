@@ -123,7 +123,7 @@ export function createCodeRenderer(classPrefix, /** @type {Record<string, import
             codeElement.className = `${classPrefix}-code__content hljs language-${highlighted.language}`
             setTrustedHtml(codeElement, highlighted.value)
 
-            if (!getHighlightRuntime()) {
+            if (code && language !== 'plaintext' && !getHighlightRuntime()) {
                 const ownsCode = () => liveElements.has(wrapper) && wrapper.ownerDocument === ownerDocument
                     && pre.parentNode === wrapper && codeElement.parentNode === pre
                 void loadHighlightRuntime().then(() => {
