@@ -37,10 +37,10 @@ const ICON_CHECK = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="1
  * Uses highlight.js for syntax highlighting with auto-detection
  * @see https://highlightjs.org/
  * @param {string} classPrefix
- * @param {Record<string, import('../../../shared/localeTypes').LocaleValue>} locale
- * @returns {import('../../runtimeTypes.js').BlockRendererDefinition<import('../../../shared/blockDataTypes.js').CodeBlock>}
+ * @param {Record<string, import('@shelamkoff/rector-model/shared/localeTypes.js').LocaleValue>} locale
+ * @returns {import('@shelamkoff/rector-model/renderer/runtimeTypes.js').BlockRendererDefinition<import('@shelamkoff/rector-model/shared/blockDataTypes.js').CodeBlock>}
  */
-export function createCodeRenderer(classPrefix, /** @type {Record<string, import('../../../shared/localeTypes').LocaleValue>} */ locale) {
+export function createCodeRenderer(classPrefix, /** @type {Record<string, import('@shelamkoff/rector-model/shared/localeTypes.js').LocaleValue>} */ locale) {
     /** @type {WeakMap<HTMLElement, ReturnType<typeof createCopyFeedback>>} */
     const copyFeedbacks = new WeakMap()
     /** @type {WeakSet<HTMLElement>} */
@@ -52,9 +52,9 @@ export function createCodeRenderer(classPrefix, /** @type {Record<string, import
         styles: [styles],
 
         /**
-         * @param {import('../../../shared/blockDataTypes.js').CodeBlock} block
-         * @param {import('../../runtimeTypes.js').InlineParser} _parseInline
-         * @param {import('../../runtimeTypes.js').RendererContext} context
+         * @param {import('@shelamkoff/rector-model/shared/blockDataTypes.js').CodeBlock} block
+         * @param {import('@shelamkoff/rector-model/renderer/runtimeTypes.js').InlineParser} _parseInline
+         * @param {import('@shelamkoff/rector-model/renderer/runtimeTypes.js').RendererContext} context
          * @returns {HTMLElement}
          */
         render(block, _parseInline, context = { ownerDocument: globalThis.document }) {
