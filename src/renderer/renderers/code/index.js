@@ -93,27 +93,40 @@ export function createCodeRenderer(classPrefix, /** @type {Record<string, import
 
             const ownsCopyButton = () => liveElements.has(wrapper)
                 && copyBtn.parentNode === bar && bar.parentNode === wrapper
-            const feedback = createCopyFeedback(timerHost, ownsCopyButton, active => {
+            const status = ownerDocument.createElement('span')
+            status.setAttribute('role', 'status')
+            const projectCopyFeedback = active => {
                 setTrustedHtml(copyBtn, active ? ICON_CHECK : ICON_CLIPBOARD)
                 if (ownsCopyButton()) setCopyFeedback(active)
-            }, 2000)
+            }
+            const feedback = createCopyFeedback(timerHost, ownsCopyButton, projectCopyFeedback, 2000)
             if (liveElements.has(wrapper)) copyFeedbacks.set(wrapper, feedback)
 
+            let attempt = 0
             copyBtn.addEventListener('click', async () => {
                 if (!ownsCopyButton()) return
+                const request = ++attempt
+                const current = () => ownsCopyButton() && request === attempt
+                status.textContent = ''
                 try {
-                    const clipboard = (view?.navigator ?? navigator).clipboard
+                    const clipboard = (view?.navigator ?? globalThis.navigator)?.clipboard
                     const write = clipboard?.writeText
-                    if (typeof write !== 'function' || !ownsCopyButton()) return
+                    if (typeof write !== 'function') throw new Error('Clipboard unavailable')
+                    if (!current()) return
                     await Reflect.apply(write, clipboard, [code])
-                    feedback.show()
+                    if (current()) feedback.show()
                 } catch {
-                    // Clipboard API unavailable (HTTP without localhost)
+                    if (!current()) return
+                    feedback.clear()
+                    if (!current()) return
+                    const message = t('renderer.code.copyError', 'Could not copy code')
+                    if (current()) status.textContent = message
                 }
             })
 
             bar.appendChild(copyBtn)
             wrapper.appendChild(bar)
+            wrapper.appendChild(status)
 
             // Code content
             const pre = ownerDocument.createElement('pre')

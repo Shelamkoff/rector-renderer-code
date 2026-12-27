@@ -3,6 +3,47 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { createCodeRenderer } from '@shelamkoff/rector-renderer-code'
 
+test('only the latest copy attempt can show success or failure', async t => {
+  const { window } = new JSDOM('<main></main>', { url: 'https://reader.test/' })
+  const { document } = window
+  const responses = []
+  Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: {
+    writeText: () => new Promise((resolve, reject) => responses.push({ resolve, reject })),
+  } })
+  const renderer = createCodeRenderer('reader', { 'renderer.code.copyError': 'Copie impossible' })
+  const output = renderer.render({ type: renderer.type, id: 'one', data: {
+    code: 'Source', language: 'plaintext',
+  } }, text => document.createTextNode(text), { ownerDocument: document })
+  document.body.append(output)
+  t.after(() => { renderer.destroy(output); window.close() })
+  const button = output.querySelector('button')
+  const status = output.querySelector('[role=status]')
+  const copied = () => button.classList.contains('reader-code__copy--success')
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+
+  button.click()
+  responses[0].resolve()
+  await settle()
+  assert.equal(copied(), true)
+  button.click()
+  button.click()
+  responses[2].reject(new Error('Denied'))
+  responses[1].resolve()
+  await settle()
+  assert.equal(copied(), false)
+  assert.equal(status.textContent, 'Copie impossible')
+
+  button.click()
+  responses[3].resolve()
+  await settle()
+  assert.equal(copied(), true)
+  assert.equal(status.textContent, '')
+  delete window.navigator.clipboard
+  button.click()
+  assert.equal(copied(), false)
+  assert.equal(status.textContent, 'Copie impossible')
+})
+
 test('copy uses the literal source once and pending clipboard work cannot revive a retired control', async t => {
   const { window } = new JSDOM('<main></main>', { url: 'https://example.test/', pretendToBeVisual: true })
   const { document } = window

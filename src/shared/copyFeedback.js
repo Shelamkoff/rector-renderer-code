@@ -37,6 +37,13 @@ export function createCopyFeedback(host, owns, setFeedback, delay) {
         if (pending === reservation && reservation.id === null) pending = null
       }
     },
+    clear() {
+      if (retired || !owns() || retired) return
+      const previous = pending
+      pending = null
+      if (previous?.id != null) host.clearTimeout(previous.id)
+      if (!retired && !pending && owns() && !retired && !pending) setFeedback(false)
+    },
     destroy() {
       if (retired) return
       retired = true
