@@ -1,6 +1,6 @@
 {
   "name": "@shelamkoff/rector-renderer-code",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "license": "MIT",
   "files": [
@@ -32,7 +32,7 @@
     "./styles.css": "./src/styles/renderers/code.css"
   },
   "dependencies": {
-    "@shelamkoff/rector-model": "2.0.1",
+    "@shelamkoff/rector-model": "2.0.2",
     "highlight.js": "11.11.1"
   },
   "devDependencies": {
