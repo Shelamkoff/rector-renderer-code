@@ -7,7 +7,7 @@ import {
     loadHighlightRuntime,
 } from '../../../shared/highlightRuntime.js'
 import { escapeHtml } from '@shelamkoff/rector-model/shared/sanitize/escapeHtml.js'
-import { localeText } from '../locale.js'
+import { localeText } from '@shelamkoff/rector-model/shared/rendererLocale.js'
 import { registerBundledRendererStyle } from '@shelamkoff/rector-model/renderer/bundledStyles.js'
 import { createCopyFeedback } from '../../../shared/copyFeedback.js'
 
@@ -91,7 +91,7 @@ export function createCodeRenderer(classPrefix, /** @type {Record<string, import
                 }
             }
 
-            const ownsCopyButton = () => liveElements.has(wrapper)
+            const ownsCopyButton = () => liveElements.has(wrapper) && wrapper.ownerDocument === ownerDocument
                 && copyBtn.parentNode === bar && bar.parentNode === wrapper
             const status = ownerDocument.createElement('span')
             status.setAttribute('role', 'status')
@@ -103,8 +103,8 @@ export function createCodeRenderer(classPrefix, /** @type {Record<string, import
             if (liveElements.has(wrapper)) copyFeedbacks.set(wrapper, feedback)
 
             let attempt = 0
-            copyBtn.addEventListener('click', async () => {
-                if (!ownsCopyButton()) return
+            copyBtn.addEventListener('click', async event => {
+                if (event.defaultPrevented || !ownsCopyButton()) return
                 const request = ++attempt
                 const current = () => ownsCopyButton() && request === attempt
                 status.textContent = ''

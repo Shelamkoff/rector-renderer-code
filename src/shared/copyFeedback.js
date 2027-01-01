@@ -1,4 +1,5 @@
 // @ts-check
+import { createOwnedTimer } from '@shelamkoff/rector-model/shared/ownedTimer.js'
 
 /** Own the transient success feedback for a single copy control.
  * @param {Pick<Window, 'setTimeout' | 'clearTimeout'>} host
@@ -7,49 +8,14 @@
  * @param {number} delay
  */
 export function createCopyFeedback(host, owns, setFeedback, delay) {
-  /** @type {{id:number|null}|null} */
-  let pending = null
-  let retired = false
+  const timer = createOwnedTimer(host, owns, () => setFeedback(false), delay)
   return {
     show() {
-      if (retired || !owns() || retired) return
-      const previous = pending
-      const reservation = { id: /** @type {number|null} */ (null) }
-      // Publish the replacement before cancellation can deliver the old
-      // callback. A returned timer handle remains provisional until admitted.
-      pending = reservation
-      const current = () => pending === reservation && owns() && pending === reservation
-      try {
-        if (previous?.id != null) host.clearTimeout(previous.id)
-        if (!current()) return
-        setFeedback(true)
-        if (!current()) return
-        const id = host.setTimeout(() => {
-          if (pending !== reservation) return
-          const accepted = current()
-          if (pending !== reservation) return
-          pending = null
-          if (accepted) setFeedback(false)
-        }, delay)
-        if (pending === reservation) reservation.id = id
-        else host.clearTimeout(id)
-      } finally {
-        if (pending === reservation && reservation.id === null) pending = null
-      }
+      timer.restart(() => setFeedback(true))
     },
     clear() {
-      if (retired || !owns() || retired) return
-      const previous = pending
-      pending = null
-      if (previous?.id != null) host.clearTimeout(previous.id)
-      if (!retired && !pending && owns() && !retired && !pending) setFeedback(false)
+      if (timer.clear()) setFeedback(false)
     },
-    destroy() {
-      if (retired) return
-      retired = true
-      const reservation = pending
-      pending = null
-      if (reservation?.id != null) host.clearTimeout(reservation.id)
-    },
+    destroy: timer.destroy,
   }
 }

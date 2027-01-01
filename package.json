@@ -32,7 +32,7 @@
     "./styles.css": "./src/styles/renderers/code.css"
   },
   "dependencies": {
-    "@shelamkoff/rector-model": "2.0.2",
+    "@shelamkoff/rector-model": "2.1.0",
     "highlight.js": "11.11.1"
   },
   "devDependencies": {
